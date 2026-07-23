@@ -2,10 +2,18 @@
 
 import Link from 'next/link';
 import { Pill, Mail, Lock, User, ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useState, Suspense, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 
-export default function SignupPage() {
+function SignupContent() {
+  const searchParams = useSearchParams();
   const [role, setRole] = useState<'customer' | 'pharmacy'>('customer');
+
+  useEffect(() => {
+    if (searchParams.get('role') === 'pharmacy') {
+      setRole('pharmacy');
+    }
+  }, [searchParams]);
 
   return (
     <div className="min-h-screen bg-secondary flex items-center justify-center p-4">
@@ -67,5 +75,13 @@ export default function SignupPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-secondary flex items-center justify-center p-4">Loading...</div>}>
+      <SignupContent />
+    </Suspense>
   );
 }

@@ -124,7 +124,7 @@ export default function LandingPage() {
               <Link href="/auth/signup" className="inline-flex justify-center items-center px-6 py-3.5 bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5">
                 Find Medicines Now
               </Link>
-              <Link href="/pharmacy/onboarding" className="inline-flex justify-center items-center px-6 py-3.5 bg-secondary text-secondary-foreground font-semibold rounded-full hover:bg-secondary/80 transition-all">
+              <Link href="/auth/signup?role=pharmacy" className="inline-flex justify-center items-center px-6 py-3.5 bg-secondary text-secondary-foreground font-semibold rounded-full hover:bg-secondary/80 transition-all">
                 I'm a Pharmacy Owner
               </Link>
             </div>
