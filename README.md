@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MedConnect 💊
 
-## Getting Started
+MedConnect is a platform bridging the gap between customers and local pharmacies, allowing anyone to find critical medicines in real-time. Instead of calling ten different pharmacies or driving across town, you broadcast a request and nearby pharmacies reply with stock, price, and alternatives.
 
-First, run the development server:
+This repository holds the MVP, designed as a highly polished, interactive prototype.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Quick Start
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Get it up and running locally in under a minute:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Setup the database:**
+   We use SQLite for the MVP so you don't need any complex Postgres setup.
+   ```bash
+   npm run db:migrate
+   ```
+3. **Seed mock data:**
+   Populates the app with demo pharmacies, users, and geographic test data.
+   ```bash
+   npm run db:seed
+   ```
+4. **Boot it up:**
+   ```bash
+   npm run dev
+   ```
+   Head over to [http://localhost:3000](http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🏗️ Under the Hood
 
-## Learn More
+- **Framework:** Next.js (App Router)
+- **Styling:** Tailwind CSS (v4) with Framer Motion for smooth micro-interactions
+- **Real-time:** Custom Next.js server running Socket.IO for live medicine requests
+- **Database:** Prisma ORM on SQLite 
+- **Icons & Charts:** Lucide React & Recharts
 
-To learn more about Next.js, take a look at the following resources:
+## 🧪 Demo Mode (What's real vs simulated)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Since this is a showcase MVP, we've built a few clever tricks to make the demo feel instantly alive without requiring a fleet of actual pharmacies on the other end:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Live Broadcasts (Real):** The Socket.IO integration is fully functional. Requests broadcast to rooms instantly.
+- **Auto-Responder Bots (Simulated):** When a request goes out, our custom Node server waits 2-6 seconds and automatically simulates replies from seeded pharmacies ("Available", "Out of Stock") so you can experience the live feed immediately.
+- **Smart Radius (Real):** The frontend actually tracks a timer and expands the search radius (e.g. 2km -> 5km) if responses are too slow.
+- **WhatsApp Integration (Simulated):** The dashboard toggle and preview are fully designed, but we aren't actually hooking into Meta's API yet.
+- **Payments (Simulated):** The UI flow for the ₹15 commitment token is present but bypasses Stripe/Razorpay.
 
-## Deploy on Vercel
+## 🔑 Test Accounts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You can log in right away using these seeded accounts:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Customer:** `test@customer.com` / `password`
+- **Pharmacy:** `test@pharmacy.com` / `password`
+- **Admin:** `admin@medconnect.com` / `password123`

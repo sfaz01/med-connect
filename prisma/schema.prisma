@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // Mocked auth
+  name      String
+  role      String   @default("CUSTOMER") // CUSTOMER, PHARMACY, ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer  Customer?
+  pharmacy  Pharmacy?
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reliability  Int      @default(100) // Reliability Score 0-100
+  phone        String?
+
+  requests     MedicineRequest[]
+  reservations Reservation[]
+  reviews      Review[]
+  threads      ChatThread[]
+}
+
+model Pharmacy {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  storeName    String
+  address      String
+  latitude     Float
+  longitude    Float
+  rating       Float    @default(0)
+  totalReviews Int      @default(0)
+  isOpen       Boolean  @default(true)
+  hours        String   @default("09:00 AM - 10:00 PM")
+  phone        String?
+  whatsappEnabled Boolean @default(false)
+  whatsappNumber String?
+  verified     Boolean  @default(false)
+
+  responses    PharmacyResponse[]
+  reservations Reservation[]
+  reviews      Review[]
+  outOfStock   OutOfStockMemory[]
+  threads      ChatThread[]
+}
+
+model MedicineRequest {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  medicineName  String
+  prescription  String?  // URL to prescription or mocked extracted text
+  quantity      Int      @default(1)
+  
+  latitude      Float
+  longitude     Float
+  searchRadius  Float    @default(2.0) // initial radius in km
+  status        String   @default("SEARCHING") // SEARCHING, FULFILLED, CANCELLED
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  responses     PharmacyResponse[]
+  reservation   Reservation?
+}
+
+model PharmacyResponse {
+  id            String   @id @default(cuid())
+  requestId     String
+  request       MedicineRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  
+  status        String   // AVAILABLE, OUT_OF_STOCK, ALTERNATIVE, AVAILABLE_LATER, NEED_PRESCRIPTION
+  price         Float?
+  notes         String?
+  alternative   String?
+  estimatedTime String?  // e.g., "15 mins"
+  
+  createdAt     DateTime @default(now())
+  
+  @@unique([requestId, pharmacyId])
+}
+
+model Reservation {
+  id            String   @id @default(cuid())
+  requestId     String   @unique
+  request       MedicineRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  
+  status        String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  tokenPaid     Boolean  @default(false)
+  tokenAmount   Float    @default(15.0) // Mock token payment
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  review        Review?
+}
+
+model Review {
+  id            String   @id @default(cuid())
+  reservationId String   @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  
+  rating        Int
+  comment       String?
+  
+  createdAt     DateTime @default(now())
+}
+
+model ChatThread {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  
+  messages      ChatMessage[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@unique([customerId, pharmacyId])
+}
+
+model ChatMessage {
+  id            String   @id @default(cuid())
+  threadId      String
+  thread        ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  
+  senderId      String   // Either customer userId or pharmacy userId
+  senderRole    String   // CUSTOMER or PHARMACY
+  content       String
+  isRead        Boolean  @default(false)
+  
+  createdAt     DateTime @default(now())
+}
+
+model OutOfStockMemory {
+  id            String   @id @default(cuid())
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  
+  medicineName  String
+  reportedAt    DateTime @default(now())
+  
+  @@unique([pharmacyId, medicineName])
+}
+
+model Notification {
+  id            String   @id @default(cuid())
+  userId        String
+  title         String
+  body          String
+  isRead        Boolean  @default(false)
+  type          String   // e.g., RESPONSE_RECEIVED, RESERVATION_CONFIRMED
+  link          String?
+  
+  createdAt     DateTime @default(now())
+}
