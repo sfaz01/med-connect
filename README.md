@@ -1,11 +1,11 @@
-# MedConnect 💊
+# MedConnect 
 
 🌐 **Live Demo:** [https://med-connect-rose.vercel.app](https://med-connect-rose.vercel.app)
 MedConnect is a platform bridging the gap between customers and local pharmacies, allowing anyone to find critical medicines in real-time. Instead of calling ten different pharmacies or driving across town, you broadcast a request and nearby pharmacies reply with stock, price, and alternatives.
 
 This repository holds the MVP, designed as a highly polished, interactive prototype.
 
-## 🚀 Quick Start
+##  Quick Start
 
 Get it up and running locally in under a minute:
 
@@ -29,7 +29,7 @@ Get it up and running locally in under a minute:
    ```
    Head over to [http://localhost:3000](http://localhost:3000)
 
-## 🏗️ Under the Hood
+##  Under the Hood
 
 - **Framework:** Next.js (App Router)
 - **Styling:** Tailwind CSS (v4) with Framer Motion for smooth micro-interactions
